@@ -24,9 +24,19 @@ import type {
   User,
 } from '../types';
 
-const rawApiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
-const API_BASE =
-  rawApiBase && !/^https?:\/\//i.test(rawApiBase) ? `https://${rawApiBase}` : rawApiBase;
+function resolveApiBase(raw: string): string {
+  const trimmed = raw.trim().replace(/\/$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  // Render Blueprint `fromService.property: host` injects the bare service slug (e.g. "eneba-api" or "eneba-api-x1y2")
+  const hostOnly = trimmed.split(':')[0];
+  if (!hostOnly.includes('.') && hostOnly !== 'localhost') {
+    return `https://${hostOnly}.onrender.com`;
+  }
+  return `https://${trimmed}`;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL || '');
 const TOKEN_STORAGE_KEY = 'eneba_auth_token';
 
 export function getStoredToken(): string | null {

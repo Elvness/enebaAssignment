@@ -1077,3 +1077,95 @@ Added [vercel.json](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/frontend
 _Tools invoked: update_steps, update_focus, edit_file, edit_file, run_command_
 
 ---
+
+## Agent Turn (2026-12-01T21:43:00Z)
+
+Updated [PROJECT_LOG.md](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/PROJECT_LOG.md) and refreshed [CHAT_HISTORY.md](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/CHAT_HISTORY.md). Next, I'll initialize the Git repository on `main`, check tracked files, and create the initial commit.
+
+_Tools invoked: update_steps, update_focus, run_command_
+
+---
+
+## Agent Turn (2026-12-01T21:43:13Z)
+
+_Tools invoked: run_command_
+
+---
+
+## Agent Turn (2026-12-01T21:43:24Z)
+
+_Tools invoked: update_steps_
+
+---
+
+## Agent Turn (2026-12-01T21:43:31Z)
+
+Your repository is clean, committed on `main` (`0e3146e`, 88 files, working tree clean), and ready to push and deploy:
+
+### What Was Prepared
+- **Git repository initialized** on `main` with [.gitignore](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/.gitignore) excluding `node_modules/`, `frontend/dist/`, and `.env` files.
+- **GitHub Actions CI** — [.github/workflows/ci.yml](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/.github/workflows/ci.yml) runs `npm ci`, `npm test` (9 suites / 16 tests), and `npm run build` on every push and PR.
+- **Deployment configs**:
+  - **Render Blueprint**: [render.yaml](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/render.yaml) (PostgreSQL + PHP 8.3 API with `AUTO_MIGRATE=true` and `ENABLE_EMBEDDED_WORKERS=true` + Static React frontend).
+  - **Vercel SPA**: [frontend/vercel.json](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/frontend/vercel.json) (if you prefer Vercel for the frontend).
+- **Assignment deliverables included**: [README.md](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/README.md), [PROJECT_LOG.md](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/PROJECT_LOG.md), and full prompt/response log in [CHAT_HISTORY.md](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/CHAT_HISTORY.md).
+
+---
+
+### 1. Push to GitHub
+Create a new empty repository on GitHub (do **not** add a README or `.gitignore`), then run:
+```bash
+git remote add origin https://github.com/<your-username>/<your-repo-name>.git
+git push -u origin main
+```
+
+### 2. Deploy on Render (Recommended — One-Click Blueprint)
+1. Open [Render Dashboard](https://dashboard.render.com) → **New** → **Blueprint**.
+2. Connect your GitHub repository and select `main`.
+3. Render automatically reads `render.yaml` and provisions:
+   - `eneba-db` (PostgreSQL free tier)
+   - `eneba-api` (PHP 8.3 Docker service — auto-applies `db.sql`, all 3 migrations, `seed.sql`, and starts 4 parallel CSV workers on boot)
+   - `eneba-web` (React static site wired to `eneba-api`)
+4. Click **Apply** and wait for `eneba-api` (`/api/health`) and `eneba-web` to finish deploying.
+
+*(Optional alternative: deploy `eneba-db` + `eneba-api` on Render, and import `frontend/` into **Vercel** with `Root Directory = frontend` and environment variable `VITE_API_URL = https://<your-render-api>.onrender.com`.)*
+
+### 3. Submission Checklist
+- GitHub repo URL
+- Public deployed URL (`https://<your-eneba-web>.onrender.com`)
+- Full AI chat history: `CHAT_HISTORY.md` (already in the root of your GitHub repo)
+
+---
+
+## User Prompt (2026-12-01T21:59:01Z)
+
+<USER_REQUEST>
+everything deployed succesfully but it seems like db is not connected to the frontend
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-01T23:59:01+02:00.
+</ADDITIONAL_METADATA>
+
+---
+
+## Agent Turn (2026-12-01T21:59:02Z)
+
+_Tools invoked: read_file_
+
+---
+
+## Agent Turn (2026-12-01T21:59:08Z)
+
+Found the cause: on Render Blueprints, `fromService` with `property: host` injects the **internal service slug** (e.g., `eneba-api-xxxx` without `.onrender.com`), so the browser tries to fetch `https://eneba-api-xxxx/api/...` instead of `https://eneba-api-xxxx.onrender.com/api/...`.
+
+I'll update [client.ts](file:///c:/Users/RNGBO/Desktop/prak/eneba/enebaSite/frontend/src/api/client.ts) to automatically resolve bare Render hostnames to `https://<slug>.onrender.com`, verify the build & tests, and commit the fix.
+
+_Tools invoked: edit_file, run_command_
+
+---
+
+## Agent Turn (2026-12-01T21:59:39Z)
+
+_Tools invoked: edit_file, run_command_
+
+---

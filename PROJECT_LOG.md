@@ -229,3 +229,11 @@ This file records conversations and accomplished work for the `enebaSite` projec
   - Refreshed `CHAT_HISTORY.md` and `PROJECT_LOG.md`.
   - Initialized Git repository (`main`) and created a clean initial commit.
 - **Files Created/Modified:** `frontend/vercel.json`, `.github/workflows/ci.yml`, `PROJECT_LOG.md`, `CHAT_HISTORY.md`
+
+### 2026-12-01 — Fix Render Blueprint Frontend-to-API URL Resolution
+- **Conversation ID:** `1cdd82cc-fb29-4fa5-8f0c-15f4361e7eec`
+- **User Request:** Debug why deployed Render frontend was not connecting to the backend/database.
+- **Root Cause:** Render Blueprint `fromService.property: host` passes the bare internal service slug (e.g. `eneba-api` without `.onrender.com`), causing browser fetches to `https://eneba-api/api/...` to fail.
+- **Fix:** Updated `frontend/src/api/client.ts` (`resolveApiBase`) to automatically append `.onrender.com` when `VITE_API_URL` is a bare hostname without a dot.
+- **Verification:** `npm --prefix frontend run build` passed in 3.65s.
+- **Files Modified:** `frontend/src/api/client.ts`, `PROJECT_LOG.md`, `CHAT_HISTORY.md`
