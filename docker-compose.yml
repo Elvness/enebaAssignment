@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eneba
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./migrations/002_seller_imports.sql:/docker-entrypoint-initdb.d/02-seller-imports.sql:ro
+      - ./migrations/003_resilience_rate_limit.sql:/docker-entrypoint-initdb.d/03-resilience.sql:ro
+      - ./migrations/004_admin_and_discounts.sql:/docker-entrypoint-initdb.d/04-admin-discounts.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/05-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d eneba"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/eneba?sslmode=disable
+      KEY_ENCRYPTION_SECRET: eneba-demo-key-secret-2027
+      CORS_ORIGIN: "*"
+      AUTO_MIGRATE: "true"
+      ENABLE_EMBEDDED_WORKERS: "false"
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/eneba?sslmode=disable
+      KEY_ENCRYPTION_SECRET: eneba-demo-key-secret-2027
+      WORKER_CONCURRENCY: "4"
+    command: ["php", "/app/scripts/worker_pool.php"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
